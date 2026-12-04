@@ -1,0 +1,212 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GrapesJS Studio — 工程 + AI 合体版</title>
+    <style>
+      body,
+      html {
+        height: 100%;
+        margin: 0;
+        font-family: system-ui, sans-serif;
+      }
+      .demo {
+        display: flex;
+        height: 100%;
+      }
+      .demo__editor {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo">
+      <div class="demo__editor"><div id="gjs"></div></div>
+    </div>
+
+    <script type="module">
+      import grapesjs from 'grapesjs';
+      import 'grapesjs/dist/css/grapes.min.css';
+      import projectPlugin from '../project/src';
+      import aiPlugin from './src';
+
+      // Wrap ProjectManager operations as AI tools. They flow through the same catalog as the
+      // built-in editor tools: readOnly ones run free, the rest hit the human approval gate.
+      const createProjectTools = (mgr) => [
+        {
+          name: 'list_projects',
+          description: '列出所有已保存的工程（名称、id、更新时间）。',
+          readOnly: true,
+          inputSchema: { type: 'object', properties: {} },
+          execute: async () => ({ projects: await mgr.listProjects() }),
+        },
+        {
+          name: 'open_project',
+          description: '切换到指定工程，画布内容会被该工程替换。',
+          readOnly: false,
+          inputSchema: {
+            type: 'object',
+            properties: { projectId: { type: 'string', description: 'list_projects 返回的工程 id' } },
+            required: ['projectId'],
+          },
+          execute: async ({ projectId }) => {
+            const record = await mgr.openProject(projectId);
+            return { ok: true, opened: record.name };
+          },
+        },
+        {
+          name: 'create_project',
+          description: '以当前画布内容为基础新建一个工程并切换过去。',
+          readOnly: false,
+          inputSchema: {
+            type: 'object',
+            properties: { name: { type: 'string', description: '新工程名称' } },
+            required: ['name'],
+          },
+          execute: async ({ name }) => {
+            // createProject(name) snapshots the current editor content when data is omitted
+            const meta = await mgr.createProject(name);
+            return { ok: true, projectId: meta.id, name: meta.name };
+          },
+        },
+        {
+          name: 'save_project',
+          description: '把当前画布保存到当前工程（平时有自动保存，重要节点可手动存）。',
+          readOnly: true,
+          inputSchema: { type: 'object', properties: {} },
+          execute: async () => ({ ok: true, saved: await mgr.saveProject() }),
+        },
+        {
+          name: 'list_pages',
+          description: '列出当前工程的所有页面文件（id、名称、是否当前页）。',
+          readOnly: true,
+          inputSchema: { type: 'object', properties: {} },
+          execute: () => {
+            const selected = mgr.editor.Pages.getSelected()?.getId();
+            return {
+              pages: mgr.editor.Pages.getAll().map((p) => ({ id: p.getId(), name: p.getName(), selected: p.getId() === selected })),
+            };
+          },
+        },
+        {
+          name: 'add_page',
+          description: '新建一个页面文件并切换到它。',
+          readOnly: false,
+          inputSchema: {
+            type: 'object',
+            properties: { name: { type: 'string', description: '页面文件名，如 about.html' } },
+            required: ['name'],
+          },
+          execute: ({ name }) => {
+            const page = mgr.addPage(name);
+            return { ok: true, pageId: page.getId(), name: page.getName() };
+          },
+        },
+        {
+          name: 'rename_page',
+          description: '重命名页面文件。',
+          readOnly: false,
+          inputSchema: {
+            type: 'object',
+            properties: { pageId: { type: 'string' }, name: { type: 'string' } },
+            required: ['pageId', 'name'],
+          },
+          execute: ({ pageId, name }) => {
+            mgr.renamePage(pageId, name);
+            return { ok: true };
+          },
+        },
+        {
+          name: 'select_page',
+          description: '切换到指定页面（改变编辑视图，不破坏任何内容）。',
+          readOnly: true,
+          inputSchema: {
+            type: 'object',
+            properties: { pageId: { type: 'string' } },
+            required: ['pageId'],
+          },
+          execute: ({ pageId }) => {
+            mgr.selectPage(pageId);
+            return { ok: true, selected: mgr.editor.Pages.getSelected()?.getId() };
+          },
+        },
+        {
+          name: 'remove_page',
+          description: '删除指定页面文件，内容不可恢复。',
+          readOnly: false,
+          inputSchema: {
+            type: 'object',
+            properties: { pageId: { type: 'string' } },
+            required: ['pageId'],
+          },
+          execute: ({ pageId }) => {
+            const page = mgr.editor.Pages.get(pageId);
+            const name = page?.getName() || pageId;
+            mgr.removePage(pageId);
+            return { ok: true, removed: name };
+          },
+        },
+        {
+          name: 'list_assets',
+          description: '列出图片资源（id、文件名、类型、大小），不含图片数据本身。',
+          readOnly: true,
+          inputSchema: { type: 'object', properties: {} },
+          execute: async () => ({
+            assets: (await mgr.listAssets()).map(({ id, name, type, size }) => ({ id, name, type, size })),
+          }),
+        },
+        {
+          name: 'insert_asset',
+          description: '把指定图片资源插入当前选中组件（未选中则插入页面根部）。',
+          readOnly: false,
+          inputSchema: {
+            type: 'object',
+            properties: { assetId: { type: 'string', description: 'list_assets 返回的资源 id' } },
+            required: ['assetId'],
+          },
+          execute: async ({ assetId }) => {
+            const asset = (await mgr.listAssets()).find((a) => a.id === assetId);
+            if (!asset) throw new Error(`资源 "${assetId}" 不存在`);
+            mgr.insertAsset(asset.src);
+            return { ok: true, inserted: asset.name };
+          },
+        },
+      ];
+
+      const editor = (window.editor = grapesjs.init({
+        container: '#gjs',
+        height: '100%',
+        storageManager: false,
+        components: `
+        <section class="hero">
+          <h1 class="hero__title">AI + 工程 联合工作台</h1>
+          <p>左侧管理工程、页面文件和图片资源；右侧用自然语言指挥 AI，所有修改需人工批准。</p>
+          <a class="hero__cta" href="#">开始</a>
+        </section>
+      `,
+        style: `
+        .hero { padding: 60px 20px; text-align: center; font-family: sans-serif; }
+        .hero__title { font-size: 34px; margin: 0 0 12px; }
+        .hero__cta { display: inline-block; padding: 10px 20px; background: #222; color: #fff; border-radius: 6px; text-decoration: none; }
+      `,
+        plugins: [
+          // 1) project system first: it registers the `projectManager` command synchronously
+          projectPlugin,
+          // 2) AI second, extended with tools that drive the project manager
+          (ed) => {
+            const mgr = ed.runCommand('projectManager');
+            const tools = createProjectTools(mgr);
+            aiPlugin(ed, {
+              title: 'AI 工作台',
+              extraTools: tools,
+            });
+            // Handy for console tinkering and automated checks.
+            window.__studio = { manager: mgr, projectTools: tools };
+          },
+        ],
+      }));
+    </script>
+  </body>
+</html>

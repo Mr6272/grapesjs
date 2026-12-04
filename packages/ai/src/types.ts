@@ -107,6 +107,12 @@ export interface AiCopilotOptions {
   container?: HTMLElement | string;
   /** Panel title. */
   title?: string;
+  /**
+   * Additional tools beyond the built-in editor catalog, e.g. project/page/asset operations
+   * from an external manager. They follow the same approval rules: readOnly tools run free,
+   * mutating tools go through the human gate.
+   */
+  extraTools?: AiTool[];
 }
 
 export const AI_EVENTS = {

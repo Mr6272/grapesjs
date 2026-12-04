@@ -40,6 +40,10 @@ export class AiCopilot {
     this.approvalHandler = () => {};
 
     createEditorTools(editor).forEach((tool) => this.tools.set(tool.name, tool));
+    (opts.extraTools || []).forEach((tool) => {
+      if (this.tools.has(tool.name)) throw new Error(`Duplicate AI tool name: ${tool.name}`);
+      this.tools.set(tool.name, tool);
+    });
   }
 
   /** The panel registers its approval UI here. */

@@ -64,6 +64,48 @@ export class MockProvider implements AiProvider {
       };
     }
 
+    // Generic page/project intents: match against whatever tools the catalog actually offers,
+    // so injected extras (project manager, custom plugins) work in the offline demo too.
+    const hasTool = (name: string) => request.tools.some((t) => t.name === name);
+    const pageNameMatch = text.match(/([\w-]+\.(?:html?|htm))/i) || text.match(/(?:页面|page)\s*[「\"']?([\w-]+)[」\"']?/i);
+
+    if (hasTool('add_page') && /(新建|创建|添加|add|create|new)/i.test(text) && /(页面|page)/i.test(text)) {
+      const name = pageNameMatch?.[1] || `page-${Date.now() % 10000}.html`;
+      return {
+        type: 'tool_call',
+        toolCall: {
+          id: `mock-${++callSeq}`,
+          name: 'add_page',
+          arguments: { name },
+          preview: `新建页面 ${name}`,
+        },
+      };
+    }
+
+    if (hasTool('list_pages') && /(哪些|列表|列出|几个|list|show)/i.test(text) && /(页面|page)/i.test(text)) {
+      return {
+        type: 'tool_call',
+        toolCall: {
+          id: `mock-${++callSeq}`,
+          name: 'list_pages',
+          arguments: {},
+          preview: '列出所有页面',
+        },
+      };
+    }
+
+    if (hasTool('list_projects') && /(哪些|列表|列出|几个|list|show)/i.test(text) && /(工程|项目|project)/i.test(text)) {
+      return {
+        type: 'tool_call',
+        toolCall: {
+          id: `mock-${++callSeq}`,
+          name: 'list_projects',
+          arguments: {},
+          preview: '列出所有工程',
+        },
+      };
+    }
+
     return {
       type: 'message',
       content:
