@@ -40,7 +40,10 @@ export class OpenAiCompatibleProvider implements AiProvider {
     this.apiKey = opts.apiKey;
     this.model = opts.model;
     this.extraBody = opts.extraBody || {};
-    this.fetchImpl = opts.fetchImpl || fetch;
+    // The default global fetch must keep its receiver: `this.fetchImpl(...)` otherwise invokes
+    // it without the Window object and browsers reject it with "Illegal invocation".
+    // A caller-supplied impl is kept untouched (it carries its own binding semantics).
+    this.fetchImpl = (opts.fetchImpl || fetch.bind(globalThis)) as typeof fetch;
   }
 
   async chat(request: AiChatRequest): Promise<AiModelTurn> {
