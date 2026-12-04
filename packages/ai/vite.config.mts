@@ -9,12 +9,16 @@ export default defineConfig(({ mode }) => {
   const isUmd = mode === 'umd';
 
   return {
-    // Demo only: resolve the workspace GrapesJS straight from source, so no core build is needed.
-    // Library builds still externalize `grapesjs` via rolldownOptions.external below.
+    // Demo only: resolve the bare `grapesjs` import straight from core source for HMR.
+    // A regex is required: string aliases are prefix matches and would also hijack
+    // subpaths like `grapesjs/dist/css/grapes.min.css`, which must resolve via node_modules.
     resolve: {
-      alias: {
-        grapesjs: fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
-      },
+      alias: [
+        {
+          find: /^grapesjs$/,
+          replacement: fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
+        },
+      ],
     },
     build: {
       target: 'es2017',
