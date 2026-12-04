@@ -10,6 +10,7 @@ interface StoredSettings {
   apiKey: string;
   model: string;
   autoApprove: boolean;
+  collapsed?: boolean;
 }
 
 const DEFAULT_SETTINGS: StoredSettings = {
@@ -39,21 +40,32 @@ export class AiPanel {
   private input!: HTMLTextAreaElement;
   private settingsBox!: HTMLElement;
   private sendBtn!: HTMLButtonElement;
+  private reopenBtn!: HTMLButtonElement;
+  private collapsed = false;
 
   constructor(editor: Editor, copilot: AiCopilot, opts: AiCopilotOptions) {
     this.editor = editor;
     this.copilot = copilot;
     this.settings = { ...DEFAULT_SETTINGS, ...this.loadSettings() };
+    this.collapsed = this.loadSettings().collapsed === true;
 
     this.root = el('div', { class: 'gjs-ai' });
     this.build();
     this.wireEditorEvents();
 
+    // Never default to editor.getContainer(): GrapesJS renders into that element and clears
+    // it during its own render, wiping anything a plugin appended during init. Body keeps the
+    // panel outside the editor's render tree; body padding shifts the editor instead of overlaying it.
     const target =
       (typeof opts.container === 'string' ? document.querySelector(opts.container) : opts.container) ||
-      editor.getContainer?.() ||
       document.body;
     target.appendChild(this.root);
+
+    this.reopenBtn = el('button', { class: 'gjs-ai__reopen', title: '展开 AI 协作助手' }, 'AI') as HTMLButtonElement;
+    this.reopenBtn.addEventListener('click', () => this.setCollapsed(false));
+    document.body.appendChild(this.reopenBtn);
+
+    this.applyCollapsed();
 
     copilot.setApprovalHandler((req) => this.showApproval(req));
     copilot.setAutoApprove(this.settings.autoApprove);
@@ -61,6 +73,24 @@ export class AiPanel {
 
   destroy() {
     this.root.remove();
+    this.reopenBtn.remove();
+    document.body.classList.remove('gjs-ai-open');
+  }
+
+  private setCollapsed(value: boolean) {
+    this.collapsed = value;
+    this.settings.collapsed = value;
+    this.saveSettings();
+    this.applyCollapsed();
+  }
+
+  private applyCollapsed() {
+    this.root.classList.toggle('gjs-ai--collapsed', this.collapsed);
+    this.reopenBtn.hidden = !this.collapsed;
+    document.body.classList.toggle('gjs-ai-open', !this.collapsed);
+    // Body width changed but no window resize fired: make GrapesJS reflow the canvas and tools.
+    requestAnimationFrame(() => this.editor.refresh());
+    setTimeout(() => this.editor.refresh(), 240);
   }
 
   private loadSettings(): Partial<StoredSettings> {
@@ -82,11 +112,16 @@ export class AiPanel {
 
     const header = el('div', { class: 'gjs-ai__header' });
     header.appendChild(el('span', { class: 'gjs-ai__title' }, 'AI 协作助手'));
+    const actions = el('div', { class: 'gjs-ai__header-actions' });
     const gear = el('button', { class: 'gjs-ai__icon-btn', title: '模型设置' }, '⚙');
     gear.addEventListener('click', () => {
       this.settingsBox.hidden = !this.settingsBox.hidden;
     });
-    header.appendChild(gear);
+    const close = el('button', { class: 'gjs-ai__icon-btn', title: '收起面板' }, '✕');
+    close.addEventListener('click', () => this.setCollapsed(true));
+    actions.appendChild(gear);
+    actions.appendChild(close);
+    header.appendChild(actions);
     this.root.appendChild(header);
 
     this.settingsBox = this.buildSettings();
@@ -260,27 +295,50 @@ export class AiPanel {
   }
 }
 
+const PANEL_WIDTH = 340;
+
 const CSS = `
+/* Reserve space while open so the panel never overlaps GrapesJS's own side panels. */
+body.gjs-ai-open { padding-right: ${PANEL_WIDTH}px; }
 .gjs-ai {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  bottom: 12px;
-  width: 340px;
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: ${PANEL_WIDTH}px;
   z-index: 20;
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid #d9d9d9;
-  border-radius: 10px;
-  box-shadow: 0 8px 28px rgba(0,0,0,.18);
+  border-left: 1px solid #d9d9d9;
+  box-shadow: -6px 0 20px rgba(0,0,0,.10);
   font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #222;
   overflow: hidden;
+  transition: transform .22s ease;
+}
+.gjs-ai--collapsed { transform: translateX(100%); }
+.gjs-ai__reopen {
+  position: fixed;
+  right: 0;
+  top: 120px;
+  z-index: 21;
+  writing-mode: vertical-rl;
+  padding: 14px 7px;
+  border: 0;
+  border-radius: 8px 0 0 8px;
+  background: #1e1e1e;
+  color: #fff;
+  font: 600 13px system-ui, sans-serif;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: -3px 3px 10px rgba(0,0,0,.18);
 }
 .gjs-ai__header { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:#1e1e1e; color:#fff; }
+.gjs-ai__header-actions { display:flex; gap:4px; }
 .gjs-ai__title { font-weight:600; }
-.gjs-ai__icon-btn { background:transparent; border:0; color:#fff; cursor:pointer; font-size:15px; }
+.gjs-ai__icon-btn { background:transparent; border:0; color:#fff; cursor:pointer; font-size:15px; padding:2px 6px; border-radius:4px; }
+.gjs-ai__icon-btn:hover { background:rgba(255,255,255,.15); }
 .gjs-ai__settings { padding:10px 12px; border-bottom:1px solid #eee; background:#fafafa; display:flex; flex-direction:column; gap:8px; }
 .gjs-ai__field { display:flex; flex-direction:column; gap:3px; font-size:12px; color:#555; }
 .gjs-ai__field--row { flex-direction:row; align-items:center; gap:6px; }

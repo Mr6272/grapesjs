@@ -1,25 +1,17 @@
 import { defineConfig } from 'vite';
-import { fileURLToPath } from 'node:url';
 
 /**
  * - `vite build`: ES and CommonJS modules, dependencies are left to the consumer's bundler
  * - `vite build --mode umd`: UMD bundle for the browser
+ *
+ * The demo imports `grapesjs` from the workspace package like any consumer would, i.e. the
+ * built `packages/core/dist` (run `pnpm build:core` first). Do NOT alias it to core source:
+ * the source relies on webpack build-time globals (e.g. __GJS_VERSION__) Vite doesn't define.
  */
 export default defineConfig(({ mode }) => {
   const isUmd = mode === 'umd';
 
   return {
-    // Demo only: resolve the bare `grapesjs` import straight from core source for HMR.
-    // A regex is required: string aliases are prefix matches and would also hijack
-    // subpaths like `grapesjs/dist/css/grapes.min.css`, which must resolve via node_modules.
-    resolve: {
-      alias: [
-        {
-          find: /^grapesjs$/,
-          replacement: fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
-        },
-      ],
-    },
     build: {
       target: 'es2017',
       sourcemap: true,
