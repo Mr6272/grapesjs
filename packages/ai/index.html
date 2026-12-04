@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GrapesJS AI Copilot demo</title>
+    <style>
+      body,
+      html {
+        height: 100%;
+        margin: 0;
+        font-family: system-ui, sans-serif;
+      }
+      .demo {
+        display: flex;
+        height: 100%;
+      }
+      .demo__editor {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo">
+      <div class="demo__editor"><div id="gjs"></div></div>
+    </div>
+
+    <script type="module">
+      // The local GrapesJS build (packages/core/dist) and the plugin source
+      import grapesjs from 'grapesjs';
+      import 'grapesjs/dist/css/grapes.min.css';
+      import aiPlugin from './src';
+
+      const editor = (window.editor = grapesjs.init({
+        container: '#gjs',
+        height: '100%',
+        storageManager: false,
+        components: `
+        <section class="hero">
+          <h1 class="hero__title">AI + 人工联合制作网页</h1>
+          <p>在右侧面板里用自然语言指挥 AI；每次修改都会先弹出确认卡片，你可以直接编辑参数后再批准。</p>
+          <a class="hero__cta" href="#">开始体验</a>
+        </section>
+      `,
+        style: `
+        .hero { padding: 60px 20px; text-align: center; font-family: sans-serif; }
+        .hero__title { font-size: 34px; margin: 0 0 12px; }
+        .hero__cta { display: inline-block; padding: 10px 20px; background: #222; color: #fff; border-radius: 6px; text-decoration: none; }
+      `,
+        plugins: [aiPlugin],
+      }));
+
+      // Access the copilot from the console: editor.runCommand('aiCopilot')
+    </script>
+  </body>
+</html>
