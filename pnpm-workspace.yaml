@@ -2,5 +2,6 @@ packages:
   - 'packages/ai'
   - 'packages/cli'
   - 'packages/core'
+  - 'packages/project'
   - 'packages/webmcp'
   - 'docs/'
