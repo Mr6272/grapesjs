@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<!-- saved from url=(0057)https://www.wenjiale.top/contribution/operations/timeline -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>运营里程碑｜plasmafall积分系统</title>
+  <link rel="stylesheet" href="./运营里程碑｜plasmafall积分系统_files/style.css">
+  <link rel="stylesheet" href="./运营里程碑｜plasmafall积分系统_files/flatpickr.min.css">
+  <script src="./运营里程碑｜plasmafall积分系统_files/flatpickr"></script>
+  <script src="./运营里程碑｜plasmafall积分系统_files/app.js.下载" defer=""></script>
+<style id="MTUyMDAwMDAxOTk5OTkyMw=="></style><script type="text/javascript" charset="utf-8" defer="" async="" src="chrome-extension://acpjhbjgjlpeanfemfbbkabadjolngdk/inject-scripts/patch-xhr.js" data-params="{}"></script></head>
+<body>
+<header class="site-header">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="https://www.wenjiale.top/"><span class="brand-mark">梧</span><span>plasmafall积分系统</span></a>
+    <button class="menu-btn" data-menu="" aria-label="展开导航">菜单</button>
+    <div class="nav-links">
+      <a href="https://www.wenjiale.top/rules">贡献规则</a><a href="https://www.wenjiale.top/rewards">激励兑换</a>
+      
+        <a href="https://www.wenjiale.top/board/" title="共写协作画板（登录后可用）">共写画板</a>
+        <a href="https://www.wenjiale.top/dashboard">我的工作台</a>
+        <a href="https://www.wenjiale.top/contribution/operations/timeline">运营里程碑</a>
+        <span style="border-left:2px solid var(--line);margin:0 2px;height:24px;display:inline-block"></span><a href="https://www.wenjiale.top/admin/orders">激励</a><a href="https://www.wenjiale.top/review">审核</a><a href="https://www.wenjiale.top/admin">管理后台</a>
+        <form method="post" action="https://www.wenjiale.top/logout"><input type="hidden" name="csrf" value="1r2B29DTZSwpkEBBwTAnSPh2EdsC7TE_HMqppXxttOA"><button type="submit">退出</button></form>
+      
+    </div>
+  </nav>
+</header>
+
+<main>
+<div class="container operations-page">
+  <section class="operations-hero">
+    <div>
+      <div class="eyebrow">OPERATIONS / MILESTONES</div>
+      <h1 class="page-title">运营里程碑</h1>
+      <p class="section-desc">只显示过去一周到未来三周的里程碑。小红书、小黑盒共享一条图文时间线，B站单独一条；可用日历预览快速查看排期。</p>
+    </div>
+    <div class="operations-count"><strong>0</strong><span>个里程碑</span></div>
+  </section>
+
+  <section class="timeline-compose card" id="milestone-compose">
+    <div class="timeline-compose-heading"><span class="timeline-compose-index">01</span><div><h2>添加运营里程碑</h2><p>先选平台类型，再选具体平台和日期，写下当天需要发布或跟进的内容。点日历日期或时间轴/日历里的里程碑，都会带到这里编辑。</p></div></div>
+    <form method="post" class="timeline-form" id="milestone-form">
+      <input type="hidden" name="csrf" value="1r2B29DTZSwpkEBBwTAnSPh2EdsC7TE_HMqppXxttOA">
+      <input type="hidden" name="event_id" id="milestone-event-id" value="">
+      <div class="field"><label for="milestone-platform-group">平台类型</label><select id="milestone-platform-group" data-platform-group="" required=""><option value="social">图文平台（小红书 / 小黑盒 / 小红书+小黑盒）</option><option value="video">视频平台（B站）</option></select></div>
+      <div class="field"><label for="milestone-platform">具体平台</label><select id="milestone-platform" name="platform" required=""><option value="xhs" data-group="social">小红书</option><option value="xhh" data-group="social">小黑盒</option><option value="xhs_xhh" data-group="social">小红书+小黑盒</option><option value="bilibili" data-group="video" hidden="">B站</option></select></div>
+      <div class="field"><label for="milestone-date">里程碑日期</label><input type="text" id="milestone-date" name="event_date" data-date-only="" placeholder="点击选择日期" required="" class="flatpickr-input" readonly="readonly"></div>
+      <div class="field timeline-note-field"><label for="milestone-note">内容说明</label><textarea id="milestone-note" name="note" rows="2" maxlength="500" required="" placeholder="例如：发布《新版本情报》图文帖并跟进评论区互动"></textarea></div>
+      <div class="timeline-actions">
+        <button class="btn btn-primary timeline-add" id="milestone-submit" type="submit">添加里程碑</button>
+        <button class="btn timeline-edit-cancel" id="milestone-cancel" type="button" data-cancel-milestone="" hidden="">取消编辑</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="timeline-compose card calendar-card" id="milestone-calendar">
+    <div class="calendar-head">
+      <div class="calendar-title"><span class="timeline-compose-index">02</span><div><h2>日历预览</h2><p>点击日期可带入表单添加该日里程碑，点里程碑直接编辑。仅展示 12月02日 至 12月30日 窗口内。</p></div></div>
+      <div class="calendar-nav">
+        <a class="btn btn-small" href="https://www.wenjiale.top/operations/timeline?month=2026-11">‹ 上月</a>
+        <strong>2026年12月</strong>
+        <a class="btn btn-small" href="https://www.wenjiale.top/operations/timeline?month=2027-01">下月 ›</a>
+        <a class="btn btn-small" href="https://www.wenjiale.top/operations/timeline">回到今天</a>
+      </div>
+    </div>
+    <div class="calendar-grid">
+      <div class="calendar-weekday">一</div><div class="calendar-weekday">二</div><div class="calendar-weekday">三</div><div class="calendar-weekday">四</div><div class="calendar-weekday">五</div><div class="calendar-weekday">六</div><div class="calendar-weekday">日</div>
+      
+        
+          
+          <div class="calendar-day is-empty"></div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-01" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">1</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-02" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">2</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-03" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">3</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-04" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">4</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-05" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">5</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-06" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">6</button>
+            
+          </div>
+          
+        
+      
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-07" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">7</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-08" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">8</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day is-today" data-calendar-day="" data-date="2026-12-09" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">9</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-10" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">10</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-11" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">11</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-12" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">12</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-13" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">13</button>
+            
+          </div>
+          
+        
+      
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-14" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">14</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-15" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">15</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-16" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">16</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-17" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">17</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-18" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">18</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-19" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">19</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-20" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">20</button>
+            
+          </div>
+          
+        
+      
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-21" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">21</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-22" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">22</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-23" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">23</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-24" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">24</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-25" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">25</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-26" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">26</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-27" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">27</button>
+            
+          </div>
+          
+        
+      
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-28" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">28</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-29" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">29</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-30" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">30</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day " data-calendar-day="" data-date="2026-12-31" title="点击在此日期添加里程碑">
+            <button type="button" class="calendar-day-num" data-calendar-add="">31</button>
+            
+          </div>
+          
+        
+          
+          <div class="calendar-day is-empty"></div>
+          
+        
+          
+          <div class="calendar-day is-empty"></div>
+          
+        
+          
+          <div class="calendar-day is-empty"></div>
+          
+        
+      
+    </div>
+  </section>
+
+  
+  
+  
+  <section class="timeline-section timeline-section-social" data-timeline="">
+    <div class="timeline-section-head">
+      <div><span class="timeline-compose-index">03</span><h2>图文平台（小红书 / 小黑盒）</h2><span class="tag">0 个里程碑</span></div>
+      <div class="timeline-tools" aria-label="时间轴缩放控制">
+        <button class="timeline-tool" type="button" data-timeline-zoom-out="" aria-label="缩小">−</button>
+        <button class="timeline-fit" type="button" data-timeline-fit="">适应全部</button>
+        <button class="timeline-tool" type="button" data-timeline-zoom-in="" aria-label="放大">＋</button>
+      </div>
+    </div>
+    
+    <div class="timeline-empty"><span>图文平台</span><h3>暂无里程碑</h3><p>选择上方平台类型和日期，第一个里程碑会自动出现在这里。</p></div>
+    
+  </section>
+  
+  
+  
+  <section class="timeline-section timeline-section-video" data-timeline="">
+    <div class="timeline-section-head">
+      <div><span class="timeline-compose-index">04</span><h2>视频平台（B站）</h2><span class="tag">0 个里程碑</span></div>
+      <div class="timeline-tools" aria-label="时间轴缩放控制">
+        <button class="timeline-tool" type="button" data-timeline-zoom-out="" aria-label="缩小">−</button>
+        <button class="timeline-fit" type="button" data-timeline-fit="">适应全部</button>
+        <button class="timeline-tool" type="button" data-timeline-zoom-in="" aria-label="放大">＋</button>
+      </div>
+    </div>
+    
+    <div class="timeline-empty"><span>视频平台</span><h3>暂无里程碑</h3><p>选择上方平台类型和日期，第一个里程碑会自动出现在这里。</p></div>
+    
+  </section>
+  
+</div>
+</main>
+
+<footer class="footer">plasmafall积分系统</footer>
+<div class="flatpickr-calendar animate" tabindex="-1"><div class="flatpickr-months"><span class="flatpickr-prev-month"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 17 17"><g></g><path d="M5.207 8.471l7.146 7.147-0.707 0.707-7.853-7.854 7.854-7.853 0.707 0.707-7.147 7.146z"></path></svg></span><div class="flatpickr-month"><div class="flatpickr-current-month"><select class="flatpickr-monthDropdown-months" aria-label="Month" tabindex="-1"><option class="flatpickr-monthDropdown-month" value="0" tabindex="-1">January</option><option class="flatpickr-monthDropdown-month" value="1" tabindex="-1">February</option><option class="flatpickr-monthDropdown-month" value="2" tabindex="-1">March</option><option class="flatpickr-monthDropdown-month" value="3" tabindex="-1">April</option><option class="flatpickr-monthDropdown-month" value="4" tabindex="-1">May</option><option class="flatpickr-monthDropdown-month" value="5" tabindex="-1">June</option><option class="flatpickr-monthDropdown-month" value="6" tabindex="-1">July</option><option class="flatpickr-monthDropdown-month" value="7" tabindex="-1">August</option><option class="flatpickr-monthDropdown-month" value="8" tabindex="-1">September</option><option class="flatpickr-monthDropdown-month" value="9" tabindex="-1">October</option><option class="flatpickr-monthDropdown-month" value="10" tabindex="-1">November</option><option class="flatpickr-monthDropdown-month" value="11" tabindex="-1">December</option></select><div class="numInputWrapper"><input class="numInput cur-year" type="number" tabindex="-1" aria-label="Year"><span class="arrowUp"></span><span class="arrowDown"></span></div></div></div><span class="flatpickr-next-month"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 17 17"><g></g><path d="M13.207 8.472l-7.854 7.854-0.707-0.707 7.146-7.146-7.146-7.148 0.707-0.707 7.854 7.854z"></path></svg></span></div><div class="flatpickr-innerContainer"><div class="flatpickr-rContainer"><div class="flatpickr-weekdays"><div class="flatpickr-weekdaycontainer">
+      <span class="flatpickr-weekday">
+        Sun</span><span class="flatpickr-weekday">Mon</span><span class="flatpickr-weekday">Tue</span><span class="flatpickr-weekday">Wed</span><span class="flatpickr-weekday">Thu</span><span class="flatpickr-weekday">Fri</span><span class="flatpickr-weekday">Sat
+      </span>
+      </div></div><div class="flatpickr-days" tabindex="-1"><div class="dayContainer"><span class="flatpickr-day prevMonthDay" aria-label="November 29, 2026" tabindex="-1">29</span><span class="flatpickr-day prevMonthDay" aria-label="November 30, 2026" tabindex="-1">30</span><span class="flatpickr-day" aria-label="December 1, 2026" tabindex="-1">1</span><span class="flatpickr-day" aria-label="December 2, 2026" tabindex="-1">2</span><span class="flatpickr-day" aria-label="December 3, 2026" tabindex="-1">3</span><span class="flatpickr-day" aria-label="December 4, 2026" tabindex="-1">4</span><span class="flatpickr-day" aria-label="December 5, 2026" tabindex="-1">5</span><span class="flatpickr-day" aria-label="December 6, 2026" tabindex="-1">6</span><span class="flatpickr-day" aria-label="December 7, 2026" tabindex="-1">7</span><span class="flatpickr-day" aria-label="December 8, 2026" tabindex="-1">8</span><span class="flatpickr-day today" aria-label="December 9, 2026" aria-current="date" tabindex="-1">9</span><span class="flatpickr-day" aria-label="December 10, 2026" tabindex="-1">10</span><span class="flatpickr-day" aria-label="December 11, 2026" tabindex="-1">11</span><span class="flatpickr-day" aria-label="December 12, 2026" tabindex="-1">12</span><span class="flatpickr-day" aria-label="December 13, 2026" tabindex="-1">13</span><span class="flatpickr-day" aria-label="December 14, 2026" tabindex="-1">14</span><span class="flatpickr-day" aria-label="December 15, 2026" tabindex="-1">15</span><span class="flatpickr-day" aria-label="December 16, 2026" tabindex="-1">16</span><span class="flatpickr-day" aria-label="December 17, 2026" tabindex="-1">17</span><span class="flatpickr-day" aria-label="December 18, 2026" tabindex="-1">18</span><span class="flatpickr-day" aria-label="December 19, 2026" tabindex="-1">19</span><span class="flatpickr-day" aria-label="December 20, 2026" tabindex="-1">20</span><span class="flatpickr-day" aria-label="December 21, 2026" tabindex="-1">21</span><span class="flatpickr-day" aria-label="December 22, 2026" tabindex="-1">22</span><span class="flatpickr-day" aria-label="December 23, 2026" tabindex="-1">23</span><span class="flatpickr-day" aria-label="December 24, 2026" tabindex="-1">24</span><span class="flatpickr-day" aria-label="December 25, 2026" tabindex="-1">25</span><span class="flatpickr-day" aria-label="December 26, 2026" tabindex="-1">26</span><span class="flatpickr-day" aria-label="December 27, 2026" tabindex="-1">27</span><span class="flatpickr-day" aria-label="December 28, 2026" tabindex="-1">28</span><span class="flatpickr-day" aria-label="December 29, 2026" tabindex="-1">29</span><span class="flatpickr-day" aria-label="December 30, 2026" tabindex="-1">30</span><span class="flatpickr-day" aria-label="December 31, 2026" tabindex="-1">31</span><span class="flatpickr-day nextMonthDay" aria-label="January 1, 2027" tabindex="-1">1</span><span class="flatpickr-day nextMonthDay" aria-label="January 2, 2027" tabindex="-1">2</span><span class="flatpickr-day nextMonthDay" aria-label="January 3, 2027" tabindex="-1">3</span><span class="flatpickr-day nextMonthDay" aria-label="January 4, 2027" tabindex="-1">4</span><span class="flatpickr-day nextMonthDay" aria-label="January 5, 2027" tabindex="-1">5</span><span class="flatpickr-day nextMonthDay" aria-label="January 6, 2027" tabindex="-1">6</span><span class="flatpickr-day nextMonthDay" aria-label="January 7, 2027" tabindex="-1">7</span><span class="flatpickr-day nextMonthDay" aria-label="January 8, 2027" tabindex="-1">8</span><span class="flatpickr-day nextMonthDay" aria-label="January 9, 2027" tabindex="-1">9</span></div></div></div></div></div></body></html>

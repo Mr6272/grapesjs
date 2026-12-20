@@ -1,0 +1,288 @@
+(() => {
+  const menu = document.querySelector('[data-menu]');
+  const links = document.querySelector('.nav-links');
+  menu?.addEventListener('click', () => links?.classList.toggle('open'));
+  document.querySelectorAll('[data-confirm]').forEach(el => {
+    el.addEventListener('submit', e => {
+      if (!window.confirm(el.dataset.confirm || '确认执行此操作？')) e.preventDefault();
+    });
+  });
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = document.querySelector(btn.dataset.copy)?.textContent?.trim() || '';
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); btn.textContent = '已复制'; }
+      catch { window.prompt('复制以下内容：', text); }
+      setTimeout(() => btn.textContent = '复制', 1500);
+    });
+  });
+  setTimeout(() => document.querySelectorAll('.flash').forEach(el => el.remove()), 6500);
+
+  document.querySelectorAll('[data-datepicker]').forEach(el => {
+    flatpickr(el, {
+      enableTime: true,
+      dateFormat: 'Y-m-d H:i',
+      locale: 'zh',
+      minuteIncrement: 5
+    });
+  });
+
+  document.querySelectorAll('[data-date-only]').forEach(el => {
+    flatpickr(el, {
+      dateFormat: 'Y-m-d',
+      locale: 'zh',
+      disableMobile: true
+    });
+  });
+
+  initOperationsTimeline();
+  initCountdowns();
+  initMilestoneComposer();
+})();
+
+function initMilestoneComposer() {
+  const compose = document.getElementById('milestone-compose');
+  const form = document.getElementById('milestone-form');
+  const groupSel = document.getElementById('milestone-platform-group');
+  const platformSel = document.getElementById('milestone-platform');
+  const eventId = document.getElementById('milestone-event-id');
+  const dateInput = document.getElementById('milestone-date');
+  const noteInput = document.getElementById('milestone-note');
+  const submitBtn = document.getElementById('milestone-submit');
+  const cancelBtn = document.getElementById('milestone-cancel');
+  if (!compose || !form || !groupSel || !platformSel) return;
+
+  const syncPlatform = () => {
+    const group = groupSel.value;
+    [...platformSel.options].forEach(opt => { opt.hidden = opt.dataset.group !== group; });
+    if (platformSel.selectedOptions[0]?.hidden) {
+      const first = [...platformSel.options].find(opt => !opt.hidden);
+      if (first) platformSel.value = first.value;
+    }
+  };
+
+  const setMilestoneDate = value => {
+    if (dateInput._flatpickr) dateInput._flatpickr.setDate(value, true);
+    else dateInput.value = value;
+  };
+
+  const resetCompose = () => {
+    eventId.value = '';
+    submitBtn.textContent = '添加里程碑';
+    cancelBtn.hidden = true;
+    form.reset();
+    dateInput._flatpickr?.clear();
+    groupSel.value = 'social';
+    syncPlatform();
+    compose.classList.remove('is-editing');
+  };
+
+  const setEditMode = () => {
+    eventId.value = '';
+    submitBtn.textContent = '添加里程碑';
+    cancelBtn.hidden = true;
+    compose.classList.add('is-editing');
+  };
+
+  const selectCalendarDay = dateStr => {
+    document.querySelectorAll('[data-calendar-day]').forEach(cell => {
+      cell.classList.toggle('is-selected', cell.dataset.date === dateStr);
+    });
+  };
+
+  const loadForDate = dateStr => {
+    setEditMode();
+    form.reset();
+    dateInput._flatpickr?.clear();
+    groupSel.value = 'social';
+    syncPlatform();
+    setMilestoneDate(dateStr);
+    selectCalendarDay(dateStr);
+    noteInput.focus();
+    compose.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+
+  syncPlatform();
+  groupSel.addEventListener('change', syncPlatform);
+
+  document.querySelectorAll('[data-edit-milestone]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      groupSel.value = btn.dataset.platform === 'bilibili' ? 'video' : 'social';
+      syncPlatform();
+      platformSel.value = btn.dataset.platform;
+      setMilestoneDate(btn.dataset.date);
+      noteInput.value = btn.dataset.note;
+      eventId.value = btn.dataset.id;
+      submitBtn.textContent = '保存修改';
+      cancelBtn.hidden = false;
+      compose.classList.add('is-editing');
+      selectCalendarDay(btn.dataset.date);
+      compose.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  });
+
+  document.querySelectorAll('[data-calendar-day]').forEach(cell => {
+    cell.addEventListener('click', () => loadForDate(cell.dataset.date));
+  });
+
+  cancelBtn?.addEventListener('click', resetCompose);
+}
+
+function initCountdowns() {
+  const items = [...document.querySelectorAll('[data-countdown]')];
+  if (!items.length) return;
+  const update = () => {
+    const now = Date.now();
+    items.forEach(item => {
+      const target = new Date(item.dataset.countdown).getTime();
+      const diff = target - now;
+      item.classList.toggle('is-overdue', diff <= 0);
+      const strong = item.querySelector('strong');
+      if (!strong) return;
+      if (diff <= 0) {
+        strong.textContent = '已截止';
+        return;
+      }
+      const minutes = Math.floor(diff / 60000);
+      const days = Math.floor(minutes / 1440);
+      const hours = Math.floor((minutes % 1440) / 60);
+      const mins = minutes % 60;
+      strong.textContent = days > 0 ? `${days}天 ${hours}小时` : `${hours}小时 ${mins}分钟`;
+    });
+  };
+  update();
+  setInterval(update, 60000);
+}
+
+function initOperationsTimeline() {
+  document.querySelectorAll('[data-timeline]').forEach(root => {
+    const viewport = root.querySelector('[data-timeline-viewport]');
+    const track = root.querySelector('[data-timeline-track]');
+    const ticks = root.querySelector('[data-timeline-ticks]');
+    const events = [...root.querySelectorAll('[data-timeline-event]')];
+    if (!viewport || !track || !ticks || !events.length) return;
+
+    setupOperationsTimeline(root, viewport, track, ticks, events);
+  });
+}
+
+function setupOperationsTimeline(root, viewport, track, ticks, events) {
+  const dayMs = 86400000;
+  const dates = events.map(el => new Date(`${el.dataset.date}T00:00:00`));
+  const dataMin = new Date(Math.min(...dates));
+  const dataMax = new Date(Math.max(...dates));
+  let rangeDays = Math.max(1, Math.round((dataMax - dataMin) / dayMs));
+  let paddingDays = rangeDays === 1 ? 2 : Math.max(1, Math.ceil(rangeDays * .25));
+  const domainMin = new Date(dataMin.getTime() - paddingDays * dayMs);
+  const domainMax = new Date(dataMax.getTime() + paddingDays * dayMs);
+  const totalDays = Math.max(1, (domainMax - domainMin) / dayMs);
+  let pixelsPerDay = 20;
+  const sidePad = 150;
+
+  const dayDiff = date => (date - domainMin) / dayMs;
+  const formatTick = date => `${date.getMonth() + 1}月${date.getDate()}日`;
+  const tickStep = () => {
+    if (pixelsPerDay >= 48) return 1;
+    if (pixelsPerDay >= 18) return 7;
+    if (pixelsPerDay >= 7) return 14;
+    if (pixelsPerDay >= 2.5) return 30;
+    return 90;
+  };
+
+  function render(centerDate = null) {
+    const oldWidth = track.offsetWidth || 1;
+    const centerRatio = centerDate === null
+      ? (viewport.scrollLeft + viewport.clientWidth / 2) / oldWidth
+      : dayDiff(centerDate) / totalDays;
+    const timelineWidth = Math.round(totalDays * pixelsPerDay);
+    const width = Math.max(viewport.clientWidth, timelineWidth + sidePad * 2);
+    track.style.width = `${width}px`;
+    const axisInset = sidePad;
+
+    const occupied = [[], [], [], []];
+    events.forEach((event, index) => {
+      const x = axisInset + dayDiff(dates[index]) * pixelsPerDay;
+      let lane = occupied.findIndex(lastX => !lastX.length || x - lastX[lastX.length - 1] > 248);
+      if (lane < 0) lane = index % occupied.length;
+      occupied[lane].push(x);
+      event.style.left = `${x}px`;
+      const laneDepth = Math.floor(lane / 2);
+      const offset = 56 + laneDepth * 132;
+      const isAbove = lane % 2 === 0;
+      event.style.setProperty('--timeline-side', isAbove ? '-1' : '1');
+      event.style.setProperty('--timeline-card-y', isAbove ? `calc(-100% - ${offset}px)` : `${offset}px`);
+      event.style.setProperty('--timeline-stem-height', `${offset}px`);
+    });
+
+    ticks.replaceChildren();
+    const step = tickStep();
+    const firstTick = new Date(domainMin);
+    firstTick.setHours(0, 0, 0, 0);
+    for (let day = 0; day <= totalDays; day += step) {
+      const date = new Date(firstTick.getTime() + day * dayMs);
+      const tick = document.createElement('span');
+      tick.style.left = `${axisInset + day * pixelsPerDay}px`;
+      tick.innerHTML = `<i></i><b>${formatTick(date)}</b>`;
+      ticks.appendChild(tick);
+    }
+    viewport.scrollLeft = Math.max(0, axisInset + centerRatio * timelineWidth - viewport.clientWidth / 2);
+  }
+
+  function fit() {
+    const available = Math.max(280, viewport.clientWidth - sidePad * 2 - 60);
+    pixelsPerDay = Math.max(1.5, Math.min(64, available / totalDays));
+    render(new Date((dataMin.getTime() + dataMax.getTime()) / 2));
+  }
+
+  function zoom(factor, clientX = viewport.getBoundingClientRect().left + viewport.clientWidth / 2) {
+    const rect = viewport.getBoundingClientRect();
+    const focalX = Math.max(0, viewport.scrollLeft + clientX - rect.left - sidePad);
+    const focalDate = new Date(domainMin.getTime() + focalX / pixelsPerDay * dayMs);
+    pixelsPerDay = Math.max(1.5, Math.min(96, pixelsPerDay * factor));
+    render(focalDate);
+  }
+
+  let dragStart = null;
+  viewport.addEventListener('pointerdown', event => {
+    if (event.target.closest('button, form')) return;
+    dragStart = { x: event.clientX, scroll: viewport.scrollLeft };
+    viewport.setPointerCapture(event.pointerId);
+    viewport.classList.add('is-dragging');
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (!dragStart) return;
+    viewport.scrollLeft = dragStart.scroll - (event.clientX - dragStart.x);
+  });
+  viewport.addEventListener('pointerup', () => {
+    dragStart = null;
+    viewport.classList.remove('is-dragging');
+  });
+  viewport.addEventListener('wheel', event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    zoom(event.deltaY < 0 ? 1.18 : .84, event.clientX);
+  }, { passive: false });
+  root.querySelector('[data-timeline-zoom-in]')?.addEventListener('click', () => zoom(1.25));
+  root.querySelector('[data-timeline-zoom-out]')?.addEventListener('click', () => zoom(.8));
+  root.querySelector('[data-timeline-fit]')?.addEventListener('click', fit);
+  fit();
+}
+
+function setDeadlineNow(hours) {
+  const inp = document.getElementById('deadline');
+  if (inp && inp._flatpickr) inp._flatpickr.setDate(new Date(Date.now() + hours * 3600000));
+}
+function setDeadline(days) {
+  const d = new Date(Date.now() + days * 86400000); d.setHours(23,59,0,0);
+  const inp = document.getElementById('deadline');
+  if (inp && inp._flatpickr) inp._flatpickr.setDate(d);
+}
+function clearDeadline() {
+  const inp = document.getElementById('deadline');
+  if (inp) inp.value = 'none';
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const inp = document.getElementById('deadline');
+  if (inp && inp._flatpickr && !inp.value) setDeadline(5);
+});
